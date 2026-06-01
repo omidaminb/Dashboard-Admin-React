@@ -1,18 +1,18 @@
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { QueryClientProvider } from "@tanstack/react-query";
 import App from "./App.jsx";
 import { AppProvider } from "./context/app/app-context.jsx";
 import queryClient from "./query-client/query-client-provider.jsx";
 
-// Import the MSW worker
-import { worker } from "./mocks/browser";
-// Start the mocking service worker
 async function prepareApp() {
-  await worker.start({
-    onUnhandledRequest: "bypass",
-    waitUntilReady: true, // این مهمه!
-  });
+  // فقط توی development از MSW استفاده کن
+  if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_MSW === "true") {
+    const { worker } = await import("./mocks/browser");
+    await worker.start({
+      onUnhandledRequest: "bypass",
+      waitUntilReady: true,
+    });
+  }
 }
 
 prepareApp().then(() => {
@@ -21,7 +21,6 @@ prepareApp().then(() => {
       <AppProvider>
         <App />
       </AppProvider>
-      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>,
   );
 });
