@@ -1,4 +1,5 @@
 import React from "react";
+import Loader from "../skeleton-loading/loader";
 
 const Formactions = ({
   type,
@@ -7,7 +8,7 @@ const Formactions = ({
   isSuccess = false,
   responseError,
   submitText = "ثبت تغییرات",
-  pendingText = "در حال انجام عملیات ...",
+  pendingText = <Loader />,
   successMessage = "عملیات با موفقیت انجام شد ...",
   className = "",
   ...rest
@@ -17,7 +18,7 @@ const Formactions = ({
       <button
         type={type}
         disabled={isPending}
-        className={`btn btn-lg ${className}`}
+        className={`btn btn-lg d-flex justify-content-center align-items-center ${className}`}
         {...rest}
       >
         {isPending ? pendingText : submitText}

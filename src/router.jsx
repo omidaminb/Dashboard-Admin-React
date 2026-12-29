@@ -9,21 +9,21 @@ import ProtectedRoute from "./auth/protected-route";
 import GuestRoute from "./auth/guest-route";
 import CourseCategories from "./pages/course-categories";
 import CourseDetails from "./features/courses/components/course-details";
-import { SelectedItemProvider } from "./context/Selected-Item-Context/selected-item-context";
 import { LastPageProvider } from "./context/las-page-context/last-page-context";
 import NotFound from "./components/not-found";
 import UnhandleException from "./pages/unhandle-exception";
+import { ActiveItemProvider } from "./context/active-item-context/active-item-context";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: (
       <LastPageProvider>
-        <SelectedItemProvider>
+        <ActiveItemProvider>
           <ProtectedRoute>
             <MainLayout />
           </ProtectedRoute>
-        </SelectedItemProvider>
+        </ActiveItemProvider>
       </LastPageProvider>
     ),
     errorElement: <UnhandleException />, //در بالاترین سطح روت تعریف باید بشود

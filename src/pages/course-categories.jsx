@@ -1,39 +1,72 @@
-import React, { useEffect, useState } from "react";
-import { useCustomMutation, useCustomQuery } from "../core/hooks/useService";
-import { deleteCourse, fetchCategoryList } from "../core/serviceApi";
+import React, { useState } from "react";
+import { useCourseList } from "../core/hooks/useService";
 import CategoryList from "../features/categories/components/category-list";
-import { useSearchParams } from "react-router";
-import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
-import Modal from "../components/modal";
-import { useLastPages } from "../context/las-page-context/last-page-context";
-import { useTranslation } from "react-i18next";
-import AddOrUpdateCategory from "../features/categories/components/add-or-update-category";
-import useToastMutation from "../hooks/toast-mutation";
-import { useSelectedItem } from "../context/Selected-Item-Context/selected-item-context";
-import { toastMessages } from "../helper/toastMessages";
+import Modal from "../components/modal/modal";
+import AddOrUpdateCategorynpm from "../features/categories/components/add-or-update-category";
+import DataManager from "../components/data-manager/data-manager";
+import Button from "../components/data-manager/button";
+import CancelButton from "../components/modal/cancel-button";
+import SearchForm from "../components/form/search-form";
+import usePageManager from "../hooks/use-page-manager";
+import useListFilters from "../hooks/data-manager/filter/use-list-filters";
+import usePanelManager from "../hooks/data-manager/use-panel-manager";
+import FilterCategories from "../features/categories/components/filter-categories";
+import Loader from "../components/skeleton-loading/loader";
+import useFilterLoading from "../hooks/data-manager/filter/use-filter-loading";
+import usePaginationSync from "../hooks/use-pagination-sync";
+import useFirstLoad from "../hooks/use-first-load";
+import ActionButton from "../components/modal/delet-button";
+import CourseCategoryFilterActionButtons from "../components/filter/course-filter/course-category-filter-action-buttons";
+import useMediaQuery from "../hooks/use-media-query";
 
 const CourseCategories = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState(null); //to delete
-  const [showAddCategory, setShowAddCategory] = useState(false); //بزا شدن فرم اد و ادیت کردن
-  const {
-    setSelectedItem, //گرفتن اطلاعات فرم برای ادیت
-  } = useSelectedItem();
-  const queryClient = useQueryClient();
-  const page = +searchParams.get("page") || 1; //گرفتن پیج حاضر برای گرفتن اطلاعات از کوئری
-  const { updateLastPages } = useLastPages(); //context fot save last page
+  const isMobile = useMediaQuery("(max-width: 768px)");
+
+  const [actionPending, setActionPending] = useState(false); //pending for delete
+
+  // page query
   const pageSize = import.meta.env.VITE_PAGE_SIZE; //constant
-  const { t } = useTranslation;
-  const { showPending, showSuccess, showError } = useToastMutation({
-    pendingText: toastMessages.course.Delete.pending,
-    successText: toastMessages.course.Delete.success,
-    customOptions: {
-      style: {
-        fontWeight: "bold",
-        borderRadius: "8px",
-      },
+  const {
+    page,
+    cachedTotalPages,
+    updateCachedTotalPages,
+    backToLastPage,
+    lastPages,
+    deleteCurrentPage,
+  } = usePageManager("course-categories");
+
+  // Search + Filter
+  const {
+    defaultSearch,
+    handleSearch,
+    filterValues,
+    handleFilterChange,
+    resetFilters,
+    apiFilters,
+  } = useListFilters(
+    "course-categories",
+    {
+      sort: { default: "default", multiple: false },
+      levels: { multiple: true },
+      category: { multiple: true },
     },
+    lastPages,
+  );
+
+  // Pannel manager
+  const {
+    showAddPanel,
+    setShowAddPanel,
+    handleAddToggle,
+    showFilterPanel,
+    setShowFilterPanel,
+    handleFilterToggle,
+    handleEditToggle,
+    handleDeleteToggle,
+    showDeleteModal,
+    setShowDeleteModal,
+  } = usePanelManager({
+    itemType: "course",
   });
 
   //get courses
@@ -42,124 +75,124 @@ const CourseCategories = () => {
     isFetching,
     isLoading,
     isError,
-    error,
-  } = useCustomQuery(
-    ["courses", page],
-    () => fetchCategoryList(page, pageSize),
-    {
-      placeholderData: keepPreviousData, // keep last data until load new datas
-      select: (datas) => ({
-        courses: datas?.data.map((data) => ({
-          id: data.id,
-          title: data.title,
-          level: data.level,
-        })),
-        page: datas?.page,
-        limit: datas?.limit,
-        totalPages: datas?.totalPages,
-      }),
-    },
-  );
+  } = useCourseList(page, pageSize, apiFilters, {
+    select: (datas) => ({
+      courses: datas?.data.map((data) => ({
+        id: data.id,
+        title: data.title,
+        averageRating: data.averageRating,
+        level: data.level,
+        description: data.description,
+        category: data.category,
+      })),
+      page: datas?.page,
+      limit: datas?.limit,
+      totalPages: datas?.totalPages,
+      totalRecords: datas?.totalRecords,
+    }),
+  });
 
-  // save ins esion storage
-  useEffect(() => {
-    updateLastPages("course-categories", page);
-  }, [page]);
+  const isFilterLoading = useFilterLoading(apiFilters, isFetching);
 
-  // گرفتن ای دی دوره برای حذف از لیست کتگوریها
-  const deleteCategory = (id) => {
-    setSelectedCategory(id);
-    setShowDeleteModal(true);
-  }; //show midal - dlelete
+  // pagination sync
+  const { setCurrentPageAfterDelete } = usePaginationSync({
+    data: categoriesData,
+    isFetching,
+    page,
+    updateCachedTotalPages,
+    backToLastPage,
+    deleteCurrentPage,
+  });
 
-  // send delete to Api - از mutateasynd استفاده یمکنیم چون promise برمیگردونه برای toastify میخوایمش
-  const { mutate: deleteSelectedCourse, isPending: deletePnding } =
-    useCustomMutation(deleteCourse, {
-      onMutate: () => {
-        if (categoriesData?.courses.length <= 1) {
-          setSearchParams({ page: categoriesData.totalPages - 1 });
-        }
-        showPending(); // موقع شروع، toast زرد رو نشون بده
-      },
-      onSuccess: () => {
-        showSuccess(); // موفقیت → toast سبز
-        queryClient.invalidateQueries({ queryKey: ["courses"] });
-      },
-      onError: (error) => {
-        if (error.status === 400) {
-          showError(error.message);
-        } else {
-          showError();
-        }
-      },
-    });
+  // loader for first loading
+  const isFirstLoad = useFirstLoad(isLoading);
 
-  //delete course
-  const handleDeleteCategory = () => {
-    setShowDeleteModal(false);
-    deleteSelectedCourse(selectedCategory);
-  };
-
-  const handleAddEditCourse = () => {
-    setShowAddCategory(!showAddCategory);
-
-    if (!showAddCategory) {
-      // مقدار جدید رو چک کن
-      setSelectedItem({ course: null, user: null });
-    }
-  };
-
-  if (isLoading) {
-    return <h3>در حال دریافت اطلاعات ...</h3>;
-  }
   if (isError) {
-    return <h3>❌ {error?.message || "خطایی در دیافت اطلاعات رخ داده است"}</h3>;
+    return <h3>"❌ خطایی در دیافت اطلاعات رخ داده است"</h3>;
   }
 
   return (
     <>
-      <div className="row">
-        <div className="col-12">
-          <div className="d-flex align-items-center justify-content-between mb-5">
-            <a
-              className="btn btn-primary fw-bolder mt-1"
-              onClick={handleAddEditCourse}
-            >
-              افزودن دسته جدید
-            </a>
+      <div className="row d-flex flex-column flex-grow-1">
+        <div className="col-12 d-flex flex-column flex-grow-1">
+          <div className="position-relative">
+            {isLoading && isFirstLoad.current && (
+              <div className="loader-container">
+                <Loader size="0.8px" color="#6c757d" />
+              </div>
+            )}
+            <SearchForm defaultValue={defaultSearch} onSearch={handleSearch} />
+            <div className="d-flex flex-wrap gap-2 justify-content-start">
+              <DataManager>
+                <Button onClick={handleAddToggle}>افزودن دوره جدید</Button>
+                <Button onClick={handleFilterToggle}>فیلتر</Button>
+              </DataManager>
+            </div>
+            <FilterCategories
+              resetFilters={resetFilters}
+              coursesDataLength={categoriesData?.totalRecords ?? 0}
+              isLoading={isFilterLoading}
+              defaultValues={filterValues}
+              onFilterChange={handleFilterChange}
+              isOpen={showFilterPanel}
+              onClose={() => setShowFilterPanel(false)}
+            />
+            <AddOrUpdateCategorynpm
+              setShowAddCategory={setShowAddPanel}
+              isOpen={showAddPanel}
+            />
           </div>
-          {showAddCategory && (
-            <AddOrUpdateCategory setShowAddCategory={setShowAddCategory} />
-          )}
           <CategoryList
-            categoriesData={categoriesData?.courses}
-            totalPages={categoriesData?.totalPages}
+            pageSize={+pageSize || 10}
+            categoriesData={categoriesData?.courses ?? []}
+            totalPages={
+              isFetching
+                ? cachedTotalPages
+                : (categoriesData?.totalPages ?? cachedTotalPages)
+            }
+            handleEditToggle={handleEditToggle}
+            handleDeleteToggle={handleDeleteToggle}
             isFetching={isFetching}
-            deleteCategory={deleteCategory}
-            setShowAddCategory={setShowAddCategory}
+          />
+        </div>
+        <div
+          className="d-flex justify-content-center align-items-center gap-1 mb-1 filter-btn-wrapper-mobile"
+          style={
+            showFilterPanel && isMobile
+              ? {
+                  transform: "translateY(0)",
+                  opacity: "1",
+                  visibility: "visible",
+                }
+              : undefined
+          }
+        >
+          <CourseCategoryFilterActionButtons
+            resetFilters={resetFilters}
+            onClose={() => setShowFilterPanel(false)}
+            isLoading={isFilterLoading}
+            coursesDataLength={categoriesData?.totalRecords ?? 0}
           />
         </div>
       </div>
       <Modal
         isOpen={showDeleteModal}
         open={setShowDeleteModal}
+        isActionPending={actionPending}
         title="حذف"
         body="آیا از حذف این دسته اطمینان دارید ؟"
       >
-        <button
-          onClick={() => setShowDeleteModal(false)}
-          type="button"
-          className="btn btn-secondary fw-bold"
-        >
-          انصراف
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary fw-bold"
-          onClick={handleDeleteCategory}
-        >
-          حذف
-        </button>
+        <CancelButton
+          label="انصراف"
+          isActionPending={actionPending}
+          setShowDeleteModal={setShowDeleteModal}
+        />
+        <ActionButton
+          label="حذف"
+          setCurrentPage={setCurrentPageAfterDelete}
+          setShowDeleteModal={setShowDeleteModal}
+          setDeletePending={setActionPending}
+        />
       </Modal>
     </>
   );

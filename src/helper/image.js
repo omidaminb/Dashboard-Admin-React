@@ -1,6 +1,7 @@
 // ایمپورت همه عکس‌ها
 // import reactImg from "../assets/images/react.webp";
 import pythonImg from "../assets/images/python.webp";
+import reactImg from "../assets/images/react.webp";
 import vueImg from "../assets/images/vue.webp";
 import bootstrapImg from "../assets/images/bootstrap.webp";
 import nodeImg from "../assets/images/node.webp";
@@ -24,7 +25,7 @@ import webpack from "../assets/images/webpack.webp";
 
 // ساخت آبجکت با کلید id
 const courseImages = {
-  1: pythonImg,
+  1: reactImg,
   2: pythonImg,
   3: vueImg,
   4: bootstrapImg,

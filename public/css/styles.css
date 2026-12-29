@@ -4079,13 +4079,15 @@ fieldset:disabled .btn {
   border-radius: 0.25rem;
 }
 
-.card > img {
+/* .card-img-top, */
+/* .card-place-holder {
   aspect-ratio: 16 / 9;
   min-height: 190px;
   /* height: 210px; */
-  /* object-fit: fill; */
-}
-.card > hr {
+/* object-fit: fill; */
+/* } */
+
+*/ .card > hr {
   margin-right: 0;
   margin-left: 0;
 }
@@ -4169,11 +4171,13 @@ fieldset:disabled .btn {
 }
 .card-img,
 .card-img-bottom,
-.card-img-top {
+.card-img-top,
+.card-place-holder {
   width: 100%;
 }
 .card-img,
-.card-img-top {
+.card-img-top,
+.card-place-holder {
   border-top-left-radius: 0.25rem;
   border-top-right-radius: 0.25rem;
 }
@@ -4394,7 +4398,7 @@ fieldset:disabled .btn {
   z-index: 3;
   color: #fff;
   background-color: #3f80ea;
-  border-color: #3f80ea;
+  border-color: #fff;
 }
 .page-item.disabled .page-link {
   color: #6c757d;
@@ -4950,10 +4954,16 @@ fieldset:disabled .btn {
   color: #000;
   text-decoration: none;
   opacity: 0.75;
+  /*  */
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem #d9534f;
+  color: #d9534f !important;
+  opacity: 1;
 }
 .btn-close:focus {
   outline: 0;
-  box-shadow: 0 0 0 0.2rem rgba(63, 128, 234, 0.25);
+  box-shadow: 0 0 0 0.2rem #d9534f;
+  color: #d9534f !important;
   opacity: 1;
 }
 .btn-close.disabled,
@@ -12033,8 +12043,7 @@ a.badge-soft-dark:focus {
   padding-right: 1.25rem;
 }
 .card-img,
-.card-img-bottom,
-.card-img-top {
+.card-img-bottom {
   max-width: 100%;
   height: auto;
 }
@@ -22975,4 +22984,61 @@ body[data-direction="rtl"] * {
 
 body[data-direction="ltr"] * {
   direction: ltr;
+}
+
+/*** Custom styles ***/
+
+/* Table */
+
+/* بک‌گراند ردیف‌های فرد در دارک مود - از متغیر خود بوت‌استرپ استفاده می‌کنیم */
+body[data-theme="dark"] .table thead th {
+  background-color: #495057;
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+body[data-theme="dark"] .table tbody tr:nth-of-type(even) {
+  --bs-table-accent-bg: #495057;
+}
+body[data-theme="dark"] .table tbody tr:nth-of-type(odd) {
+  --bs-table-accent-bg: #353d53;
+}
+/* بوردر بالا/پایین td ها به جز آخری، در دارک مود */
+body[data-theme="dark"] .table tbody td {
+  border-top: 1px solid #6c757d;
+  border-bottom: 1px solid #6c757d;
+}
+
+/* pagination */
+.pagination-wrapper .page-link {
+  background-color: #6c757d;
+  border-color: none;
+  color: #fff;
+  border-radius: 8px;
+}
+body[data-theme="light"] .pagination-wrapper .page-link {
+  z-index: 3;
+  background-color: #6c757d;
+  color: #fff;
+  border-radius: 8px;
+  border-color: #020202;
+}
+body[data-theme="light"] .page-item.active .page-link {
+  z-index: 3;
+  color: #fff;
+  background-color: #3f80ea;
+  border-color: #020202;
+}
+.page-item.disabled {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pagination-wrapper .page-item.disabled .page-link {
+  background-color: #6c757d;
+  color: #fff;
+  opacity: 0.6;
+}
+body[data-theme="light"] .pagination-wrapper .page-item.disabled .page-link {
+  background-color: #6c757d;
+  color: #fff;
+  opacity: 0.6;
 }

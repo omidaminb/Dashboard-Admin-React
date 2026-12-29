@@ -3,7 +3,7 @@ import { useAppContext } from "../../context/app/app-context";
 import ChangeLanguage from "../../components/change-language";
 import ChangeTheme from "../../components/change-theme";
 import { Link, useNavigate } from "react-router";
-import useMediaQuery from "../../hooks/media-query";
+import useMediaQuery from "../../hooks/use-media-query";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { RiCloseLargeFill } from "react-icons/ri";
 import { IoIosLogOut } from "react-icons/io";

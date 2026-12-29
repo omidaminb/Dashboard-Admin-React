@@ -1,0 +1,88 @@
+:root {
+  --skeleton-background: #fff;
+  --skeleton-start-color: hsl(200, 20%, 80%);
+  --skeleton-end-color: hsl(200, 20%, 90%);
+}
+
+body[data-theme="dark"] {
+  --skeleton-background: #353d53;
+  --skeleton-start-color: hsl(226, 26%, 10%);
+  --skeleton-end-color: hsl(226, 26%, 24%);
+}
+
+.sleleton-holder {
+  height: var(--skeleton-height, 30px);
+  width: var(--skeleton-width, 100%);
+  border-radius: var(--skeleton-radius, 0px);
+  animation: image-loading linear 1s infinite alternate;
+}
+
+@keyframes image-loading {
+  0% {
+    background-color: var(--skeleton-start-color);
+  }
+  100% {
+    background-color: var(--skeleton-end-color);
+  }
+}
+
+.skeleton-card-wrapper {
+  background-color: var(--skeleton-background);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.skeleton-card-footer {
+  flex: 1 1 auto;
+  /* flex-grow: 1; */
+}
+
+@media (max-width: 460px) {
+  .skeleton-card-wrapper {
+    height: 340px;
+  }
+}
+.skeleton-img-wrapper {
+  max-height: 220px;
+}
+
+.loader {
+  width: calc(20 * var(--size));
+  height: calc(12 * var(--size));
+  display: block;
+  position: relative;
+  border-radius: calc(4 * var(--size));
+  color: var(--color-1);
+  background: var(--color-1);
+  box-sizing: border-box;
+  animation: animloader 0.6s 0.3s ease infinite alternate;
+}
+.loader::after,
+.loader::before {
+  content: "";
+  box-sizing: border-box;
+  width: calc(20 * var(--size));
+  height: calc(12 * var(--size));
+  background: var(--color-1);
+  position: absolute;
+  border-radius: calc(4 * var(--size));
+  top: 0;
+  right: 110%;
+  animation: animloader 0.6s ease infinite alternate;
+}
+.loader::after {
+  left: 110%;
+  right: auto;
+  animation-delay: 0.6s;
+}
+
+@keyframes animloader {
+  0% {
+    width: calc(20 * var(--size));
+  }
+  100% {
+    width: calc(48 * var(--size));
+  }
+}

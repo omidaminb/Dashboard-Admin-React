@@ -1,16 +1,16 @@
-import React, { useEffect } from "react";
-import { NavLink } from "react-router";
-import { useLastPages } from "../../context/las-page-context/last-page-context";
-import { useAppContext } from "../../context/app/app-context";
 import {
   MdCastForEducation,
   MdOutlineLocalPostOffice,
   MdOutlinePlayLesson,
   MdPercent,
 } from "react-icons/md";
+import { useAppContext } from "../../../context/app/app-context";
+import { useLastPages } from "../../../context/las-page-context/last-page-context";
+import { NavLink } from "react-router";
 import { BiCategory } from "react-icons/bi";
 import { FaChalkboardTeacher, FaRegUser } from "react-icons/fa";
 import { BsTags } from "react-icons/bs";
+import { useEffect } from "react";
 
 const MobileSidebar = () => {
   const { showSidebar, toggleSidebar } = useAppContext();
@@ -114,6 +114,7 @@ const MobileSidebar = () => {
             </li>
           </ul>
         </div>
+        <div style={{ height: "70px" }}></div>
       </div>
     </div>
   );

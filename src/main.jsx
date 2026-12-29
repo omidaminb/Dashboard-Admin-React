@@ -3,6 +3,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import App from "./App.jsx";
 import { AppProvider } from "./context/app/app-context.jsx";
 import queryClient from "./query-client/query-client-provider.jsx";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 async function prepareApp() {
   const { worker } = await import("./mocks/browser");
@@ -18,6 +19,7 @@ prepareApp().then(() => {
       <AppProvider>
         <App />
       </AppProvider>
+      {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>,
   );
 });

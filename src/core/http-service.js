@@ -1,7 +1,6 @@
 import axios from "axios";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
-// const BASE_URL = "/api/fakeServer";
 
 // برای لاگین رجیستر که توکن نمیخوامیم
 export const httpService = axios.create({

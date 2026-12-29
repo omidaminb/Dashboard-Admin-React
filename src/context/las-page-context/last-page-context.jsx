@@ -4,6 +4,7 @@ const lastPagesContext = createContext();
 
 const LastPageProvider = ({ children }) => {
   const [lastPages, setLastPages] = useState({});
+
   // خوندن مقادیر اولیه صفحات از استوریج
   useEffect(() => {
     const savedLastPages = sessionStorage.getItem("lastPages");
@@ -11,10 +12,14 @@ const LastPageProvider = ({ children }) => {
       setLastPages(JSON.parse(savedLastPages));
     }
   }, []);
+
   // آپدیت صفحات
   const updateLastPages = (key, pageNumber) => {
-    setLastPages({ ...lastPages, [key]: pageNumber });
-    sessionStorage.setItem("lastPages", JSON.stringify(lastPages));
+    setLastPages((prev) => {
+      const updated = { ...prev, [key]: pageNumber };
+      sessionStorage.setItem("lastPages", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   return (

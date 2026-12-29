@@ -1,7 +1,15 @@
-import React, { Children } from "react";
+import React from "react";
 import { createPortal } from "react-dom";
+import { useActiveItem } from "../../context/active-item-context/active-item-context";
 
-const Modal = ({ isOpen, open, title, body, children }) => {
+const Modal = ({ isOpen, open, title, body, children, isActionPending }) => {
+  const { clearItem } = useActiveItem();
+
+  const handleCancel = () => {
+    open(false);
+    clearItem();
+  };
+
   return (
     <>
       {isOpen &&
@@ -9,7 +17,7 @@ const Modal = ({ isOpen, open, title, body, children }) => {
           <div
             className="modal"
             style={{ display: "block" }}
-            onClick={() => open(false)}
+            onClick={!isActionPending ? handleCancel : undefined}
           >
             <div
               className="modal-dialog modal-dialog-centered"
@@ -21,7 +29,8 @@ const Modal = ({ isOpen, open, title, body, children }) => {
                   <button
                     type="button"
                     className="btn-close m-0"
-                    onClick={() => open(false)}
+                    disabled={isActionPending}
+                    onClick={!isActionPending ? handleCancel : undefined}
                   ></button>
                 </div>
                 <div className="modal-body ">

@@ -1,29 +1,25 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router";
 import { useCustomQuery } from "../../../core/hooks/useService";
 import { fetchCourseById } from "../../../core/serviceApi";
-// title
-// level
-// description
-// duration
-// chaptersCount
-// topicsCount
-// reviewsCount
-// averageRating
-// popularity
-// image
+import Loader from "../../../components/skeleton-loading/loader";
+import DefaultSkeletonLoading from "../../../components/skeleton-loading/default-skeleton-loading";
+import SkeletonCourseDetails from "../../../components/skeleton-loading/skeleton-course-details";
+
 function CourseDetails() {
   const { id: courseId } = useParams();
+  const [onloadImg, setOnloadImg] = useState(true);
 
-  const { data, isLoading, isFetching, isError, error } = useCustomQuery(
-    ["course", courseId],
+  const { data, isLoading, isError } = useCustomQuery(
+    ["courses", courseId],
     () => fetchCourseById(courseId),
   );
-  if (isFetching) {
-    return <h3>در حال دریافت اطلاعات ...</h3>;
+  if (isLoading) {
+    return <SkeletonCourseDetails />;
   }
+
   if (isError) {
-    return <h3>❌ {error?.message || "خطایی در دیافت اطلاعات رخ داده است"}</h3>;
+    return <h3>"❌ خطایی در دریافت اطلاعات رخ داده است"</h3>;
   }
 
   return (
@@ -32,11 +28,20 @@ function CourseDetails() {
         <div className="col-12">
           <div className="card">
             <div className="card-body pt-0">
-              <img
-                src={data?.image}
-                alt={data.title}
-                className="mx-auto my-4 d-block rounded"
-              />
+              <div className="cours-details-img-container mx-auto my-4 d-block rounded">
+                {onloadImg && (
+                  <div
+                    className="card-place-holder"
+                    style={{ height: "100%" }}
+                  />
+                )}
+                <img
+                  src={data?.image}
+                  alt={data.title}
+                  style={{ width: "100%", height: "auto" }}
+                  onLoad={() => setOnloadImg(false)}
+                />
+              </div>
               <div className="d-flex flex-column justify-content-center align-items-center text-center">
                 <div className="badge bg-info mb-4 align-self-md-center">
                   {data.category}

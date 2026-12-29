@@ -1,116 +1,93 @@
 import React from "react";
 import Pagination from "../../../components/pagination";
-import { useSelectedItem } from "../../../context/Selected-Item-Context/selected-item-context";
 import { AiOutlineDelete } from "react-icons/ai";
-import { FiEdit } from "react-icons/fi";
+import { FiEdit, FiEye } from "react-icons/fi";
+import DataTable from "../../../components/table/data-table";
+import { Link } from "react-router";
+import { CategoryTableColumns } from "../../../helper/course-detail";
+import SkeletonTable from "../../../components/skeleton-loading/skeleton-table";
+import NotResulsFound from "../../../components/not-resuls-found";
 
 const CategoryList = ({
+  pageSize,
   categoriesData,
   totalPages,
   isFetching,
-  deleteCategory,
-  setShowAddCategory,
+  handleEditToggle,
+  handleDeleteToggle,
 }) => {
-  const { setSelectedItem } = useSelectedItem(); // گرفتن اطلاعات کورس برای ادیت
-
-  const handleEdit = (category) => {
-    setShowAddCategory(true);
-
-    setSelectedItem((prev) => ({
-      ...prev,
-      course: category,
-    }));
-  };
-
-  // فقط وقتی دیتا نداریم لودینگ نشون بده
-  // if (!categoriesData) {
-  //   return <p>در حال دریافت اطلاعات...</p>;
-  // }
-  if (isFetching) {
-    return <p>در حال دریافت اطلاعات...</p>;
-  }
-
   return (
     <>
-      <div className="row">
-        <div className="col-12">
-          <div className="card table-card">
+      <div className="row flex-grow-1">
+        <div className="col-12 table-wrapper">
+          <div className="card table-card h-100">
             <div
-              className="table-container d-flex flex-column justify-content-between"
+              className="table-container d-flex flex-column justify-content-between gap-5"
               style={{
                 overflowX: "auto",
                 width: "100%",
                 position: "relative",
               }}
             >
-              {/* overlay شفاف موقع آپدیت */}
-              {isFetching && (
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: "rgba(255,255,255,0.5)",
-                    zIndex: 1,
-                    pointerEvents: "none",
-                  }}
-                >
-                  ... در حال دریافت اطلاعات
-                </div>
+              {isFetching ? (
+                <SkeletonTable rows={pageSize} columns={CategoryTableColumns} />
+              ) : categoriesData.length < 1 ? (
+                <NotResulsFound />
+              ) : (
+                <DataTable
+                  columns={CategoryTableColumns}
+                  data={categoriesData}
+                  renderRow={(category, index) => (
+                    <tr key={index}>
+                      <td style={{ fontWeight: "800" }}>{category.title}</td>
+                      <td>
+                        {category.level === 1
+                          ? "مقدماتی"
+                          : category.level === 2
+                            ? "متوسط"
+                            : category.level === 3
+                              ? "پیشرفته"
+                              : "حرفه ای"}
+                      </td>
+                      <td style={{ fontWeight: "800" }}>
+                        {category.averageRating}
+                      </td>
+                      <td>
+                        {category.category === "frontend"
+                          ? "فرانت اند"
+                          : category.category === "backend"
+                            ? "بک‌اند"
+                            : category.category === "language"
+                              ? "زبان برنامه نویسی"
+                              : category.category === "devops"
+                                ? "زیرساخت و دواپس"
+                                : "موبایل"}
+                      </td>
+                      <td className="table-action">
+                        <a
+                          className="ms-2"
+                          onClick={() => handleEditToggle(category)}
+                        >
+                          <FiEdit style={{ fontSize: "26px" }} />
+                        </a>
+                        <a
+                          className="ms-2"
+                          onClick={() => handleDeleteToggle(category)}
+                        >
+                          <AiOutlineDelete style={{ fontSize: "30px" }} />
+                        </a>
+                        <Link to={`/courses/${category.id}`} className="ms-2">
+                          <FiEye style={{ fontSize: "30px" }} />
+                        </Link>
+                      </td>
+                    </tr>
+                  )}
+                />
               )}
-              {!isFetching && categoriesData.length > 0 && (
-                <>
-                  <table
-                    className="table table-striped"
-                    style={{ minWidth: "200px" }}
-                  >
-                    <thead>
-                      <tr>
-                        <th className="th-name">نام</th>
-                        <th className="th-level">سطح</th>
-                        <th className="th-operation">عملیات</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {categoriesData?.map((category, index) => {
-                        return (
-                          <tr key={index}>
-                            <td>{category.title}</td>
-                            <td>
-                              {category.level === 1
-                                ? "مقدماتی"
-                                : category.level === 2
-                                  ? "متوسط"
-                                  : category.level === 3
-                                    ? "پیشرفته"
-                                    : "حرفه ای"}
-                            </td>
-                            <td className="table-action">
-                              <a
-                                className="ms-2"
-                                onClick={() => handleEdit(category)}
-                              >
-                                <FiEdit style={{ fontSize: "26px" }} />
-                              </a>
-                              <a
-                                className="ms-2"
-                                onClick={() => deleteCategory(category.id)}
-                              >
-                                <AiOutlineDelete style={{ fontSize: "30px" }} />
-                              </a>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                  <div className="card-footer pagination-container">
-                    <Pagination totalPages={totalPages} />
-                  </div>
-                </>
-              )}
+
+              <div className="card-footer pagination-container">
+                <Pagination totalPages={totalPages} isFetching={isFetching} />
+              </div>
             </div>
           </div>
         </div>

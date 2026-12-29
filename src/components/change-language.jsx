@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import usFlag from "@assets/images/us.png";
 import faFlag from "@assets/images/fa.png";
 import { useAppContext } from "../context/app/app-context";
-import useMediaQuery from "../hooks/media-query";
 
 const ChangeLanguage = () => {
   const [show, setShow] = useState(false);

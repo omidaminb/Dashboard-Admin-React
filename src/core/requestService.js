@@ -17,7 +17,6 @@ export const axioshttpServiceRequest = async (axiosParams) => {
 export const axioshttpServiceInterceptoredRequest = async (axiosParams) => {
   try {
     const response = await httpServiceInterceptoredService.request(axiosParams);
-    // console.log("dataFetch", response.data);
 
     return response.data;
   } catch (error) {

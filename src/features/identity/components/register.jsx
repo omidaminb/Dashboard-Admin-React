@@ -1,18 +1,18 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
-import { useCustomMutation } from "../../../core/hooks/useService";
+import { useApiMutation } from "../../../core/hooks/useService";
 import { registerUser } from "@core/serviceApi";
 import { useTranslation } from "react-i18next";
 import { MdCastForEducation } from "react-icons/md";
 import DefaultInput from "../../../components/form/default-Input";
 import Formactions from "../../../components/form/form-actions";
-import useFieldValidation from "../../../hooks/field-validation";
+import useFieldValidation from "../../../hooks/use-field-validation";
 
 const Register = () => {
-  // console.log("render form");
   const { t } = useTranslation();
 
+  const [loginTime, setLoginTime] = useState(false);
   const [isFirstSubmited, setIsFirstSubmited] = useState(false); //ّبررسی اولین سابمیت و اولین چک ولیدیشن
   const navigate = useNavigate(); // ریدایرکت به صفحه لاگین پس از موفقیت آمیز بودن رجیستر
 
@@ -52,19 +52,19 @@ const Register = () => {
     isPending,
     isSuccess,
     isError,
-  } = useCustomMutation(registerUser, {
+  } = useApiMutation(registerUser, {
     onError: (error) => {
       setResponseError(error);
-      // console.log("server error:", error);
     },
     onSuccess: () => {
+      setLoginTime(true);
       setTimeout(() => {
         navigate("/login");
       }, 2000);
     },
   });
 
-  // ** focus
+  // focus
   useEffect(() => {
     setFocus("mobile");
   }, [setFocus]);
@@ -76,7 +76,6 @@ const Register = () => {
   }, [responseError, isError, setFocus]);
 
   const onSubmit = (data) => {
-    // console.log("🚀 ~ onSubmit ~ data:", data);
     setIsFirstSubmited(true);
     const { confirmPassword, ...userData } = data; //چون کانفیرم پسوورد و نمیخوایم جداش کردیم
     addNewUser(userData);
@@ -138,6 +137,7 @@ const Register = () => {
               <DefaultInput
                 label="روز عبور"
                 name="password"
+                type="password"
                 register={register}
                 errors={errors}
                 isValid={validFields.password}
@@ -152,6 +152,7 @@ const Register = () => {
               <DefaultInput
                 label="تکرار رمز عبور"
                 name="confirmPassword"
+                type="password"
                 register={register}
                 errors={errors}
                 isValid={validFields.confirmPassword}
@@ -164,10 +165,18 @@ const Register = () => {
                   },
                 }}
               />
-              <div className="text-center mt-3">
+              <div
+                className="text-center mt-3"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
                 <Formactions
                   type="submit"
-                  isPending={isPending}
+                  isPending={isPending || loginTime}
                   isError={isError}
                   isSuccess={isSuccess}
                   responseError={responseError}

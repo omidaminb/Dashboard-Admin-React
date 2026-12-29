@@ -1,24 +1,31 @@
-import React from "react";
-import { AiFillSun } from "react-icons/ai";
-import { NavLink } from "react-router";
-import { useAppContext } from "../../context/app/app-context";
-import { useLastPages } from "../../context/las-page-context/last-page-context";
-import useMediaQuery from "../../hooks/media-query";
+import {
+  MdCastForEducation,
+  MdOutlineLocalPostOffice,
+  MdOutlinePlayLesson,
+  MdPercent,
+} from "react-icons/md";
+import { useAppContext } from "../../../context/app/app-context";
+import { useLastPages } from "../../../context/las-page-context/last-page-context";
+import useMediaQuery from "../../../hooks/use-media-query";
 import MobileSidebar from "./mobile-sidebar";
-import { MdCastForEducation } from "react-icons/md";
+import { NavLink } from "react-router";
 import { BiCategory } from "react-icons/bi";
-import { MdOutlinePlayLesson } from "react-icons/md";
-import { MdPercent } from "react-icons/md";
-import { FaChalkboardTeacher } from "react-icons/fa";
-import { FaRegUser } from "react-icons/fa";
+import { FaChalkboardTeacher, FaRegUser } from "react-icons/fa";
 import { BsTags } from "react-icons/bs";
-import { MdOutlineLocalPostOffice } from "react-icons/md";
+import { useEffect } from "react";
 
 const Sidebar = () => {
   const isMobile = useMediaQuery("(max-width: 768px)");
   const { showSidebar } = useAppContext();
   const { lastPages } = useLastPages();
   const lastCategoryPage = lastPages["course-categories"] || 1;
+
+  useEffect(() => {
+    if (!isMobile) {
+      document.body.classList.remove("sidebar-open");
+      document.body.style.overflow = "";
+    }
+  }, [isMobile]);
 
   if (isMobile) {
     return <MobileSidebar />;

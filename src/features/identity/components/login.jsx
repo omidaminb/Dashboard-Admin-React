@@ -3,9 +3,9 @@ import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { loginUser } from "../../../core/serviceApi";
-import { useCustomMutation } from "@core/hooks/useService";
+import { useApiMutation } from "@core/hooks/useService";
 import { MdCastForEducation } from "react-icons/md";
-import useFieldValidation from "../../../hooks/field-validation";
+import useFieldValidation from "../../../hooks/use-field-validation";
 import DefaultInput from "../../../components/form/default-Input";
 import Formactions from "../../../components/form/form-actions";
 
@@ -14,6 +14,7 @@ const Login = () => {
   // **ریدایرکت به صفحه اصلی درصورت موفق بودن لاگین
   const navigate = useNavigate();
 
+  const [loginTime, setLoginTime] = useState(false);
   const [isFirstSubmited, setIsFirstSubmited] = useState(false);
 
   const { handleSubmit, register, formState, getFieldState, setFocus } =
@@ -38,16 +39,16 @@ const Login = () => {
     isPending,
     isSuccess,
     isError,
-  } = useCustomMutation(loginUser, {
+  } = useApiMutation(loginUser, {
     onSuccess: (data) => {
       localStorage.setItem("token", data.token);
+      setLoginTime(true);
       setTimeout(() => {
         navigate("/");
       }, 2000);
     },
     onError: (error) => {
       setResponseError(error);
-      // console.log("server error:", error);
     },
   });
 
@@ -101,6 +102,7 @@ const Login = () => {
               <DefaultInput
                 label="پسوورد"
                 name="password"
+                type="password"
                 register={register}
                 validationRules={{
                   required: "رمز عبور الزامی است",
@@ -112,10 +114,18 @@ const Login = () => {
                 errors={errors}
                 isValid={fieldsValidate.password}
               />
-              <div className="text-center mt-3">
+              <div
+                className="text-center mt-3"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
                 <Formactions
                   type="submit"
-                  isPending={isPending}
+                  isPending={isPending || loginTime}
                   isError={isError}
                   isSuccess={isSuccess}
                   responseError={responseError}

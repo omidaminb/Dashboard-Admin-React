@@ -10,17 +10,25 @@ export const fetchCourses = async () => {
   });
 };
 
+export const fetchCourseList = async (page, pageSize, filters = {}) => {
+  return axioshttpServiceInterceptoredRequest({
+    method: "GET",
+    url: "/courses",
+    params: {
+      page,
+      limit: pageSize,
+      search: filters.search,
+      sort: filters.sort,
+      levels: filters.levels,
+      category: filters.category,
+    },
+  });
+};
+
 export const fetchCourseById = async (id) => {
   return axioshttpServiceInterceptoredRequest({
     method: "GET",
     url: `/courses/${id}`,
-  });
-};
-
-export const fetchCategoryList = async (page, pageSize) => {
-  return axioshttpServiceInterceptoredRequest({
-    method: "GET",
-    url: `/courses?page=${page}&limit=${pageSize}`,
   });
 };
 
@@ -47,6 +55,8 @@ export const updateCourse = async ({ id, ...data }) => {
   });
 };
 
+// Login / register user
+
 export const registerUser = async (newUser) => {
   return axioshttpServiceRequest({
     method: "POST",
@@ -60,20 +70,5 @@ export const loginUser = async (newUser) => {
     method: "POST",
     url: `/login`,
     data: newUser,
-  });
-};
-
-export const fetchUsers = async () => {
-  return axioshttpServiceInterceptoredRequest({
-    method: "GET",
-    url: `/users`,
-  });
-};
-
-export const updateUser = async ({ id, ...data }) => {
-  return axioshttpServiceInterceptoredRequest({
-    method: "PUT",
-    url: `/users/${id}`,
-    data,
   });
 };
