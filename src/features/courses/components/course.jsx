@@ -6,6 +6,7 @@ import StarRating from "../../../components/star-rating";
 
 const Course = memo(({ course }) => {
   const [onloadImg, setOnloadImg] = useState(true);
+
   return (
     <div className="card course-card" style={{ height: "100%" }}>
       <div className="card-img-wrapper">
