@@ -47,6 +47,7 @@ const courseImages = {
   20: wordpress,
   21: linux,
   22: webpack,
+  23: nnnImg,
 };
 
 export default courseImages;
