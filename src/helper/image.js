@@ -1,7 +1,7 @@
 // ایمپورت همه عکس‌ها
 // import reactImg from "../assets/images/react.webp";
 import pythonImg from "../assets/images/python.webp";
-import reactImg from "../assets/images/react.webp";
+import reactImg from "../assets/images/React.webp";
 import vueImg from "../assets/images/vue.webp";
 import bootstrapImg from "../assets/images/bootstrap.webp";
 import nodeImg from "../assets/images/node.webp";
