@@ -1,53 +1,82 @@
-# React + Vite
+# Admin Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive dashboard for managing an online education platform. The app currently focuses on course and course-category management, with sign-in and registration flows.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Sign in and register as an administrator.
+- Browse, search, sort, and filter courses; load course results as you scroll.
+- View course details and add, edit, or delete courses.
+- Browse and manage course categories with pagination.
+- Switch between Persian and English and use the right-to-left interface.
+- Persist mock users, tokens, and course changes in browser `localStorage`.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** and **React Router 7** for the UI and client-side routing.
+- **Vite 8** for local development and production builds.
+- **TanStack Query 5** for server-state fetching and caching.
+- **Axios** for HTTP requests.
+- **React Hook Form** for form handling.
+- **i18next** and **react-i18next** for translations.
+- **Mock Service Worker (MSW)** for the in-browser mock API.
+- **React Toastify** for notifications.
+- **ESLint 10** for linting.
+- Custom CSS for styling and responsive layouts.
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Requirements
 
----
+- Node.js compatible with Vite 8
+- npm
 
-فولدربندی:
-component : کامپوننت های عمومی
-core : هندل کردنس رویس های صالی پروژه - https سرویس - مالتی لنگوییج و ..
-feature; فیچر فولدرهای عمومی - هر کدوم شامل چند تا کلمپوننت وس رویس و کانتکس و کاستوم هوک داشته باشه
-Form: توی خود ریکت با استفاده از state و ref میشه فرم هارو هندل کرد ولی سخت
-custom validate in react form :
-validateL(value)=>{ تابع} هذ نوع ویلیدت منوآل و میشه اینجا نوشت
-entries :
-// console.log("all entries", Object.fromEntries(searchParams.entries()));
-// console.log("all entries", [...searchParams.entries()]);
-تریک آپدیت کردن لیست اگر از ریکت کئر استفاده نکنیم :
-گرفتن URL:
-const url = new URL(window.location.href)
-const navigate = useNavigate()
-navigate(url.pathname + url.search)
-\*\* during pending deletMutaion if delete last page course set page to page-1 :
-useEffect(() => {
-if (deletePnding && categoriesData?.courses.length <= 1) {
-setSearchParams({ page: categoriesData.totalPages - 1 });
-}
-}, [deletePnding, categoriesData, setSearchParams]);
-OR
-useEffect(() => {/ // وقتی داده‌ها لود شدن و تعداد صفحات مشخصه
-if (
-!isFetching &&
-categoriesData?.totalPages &&
-categoriesData?.totalPages > 0
-) {
-if (page > categoriesData.totalPages) { // اگه صفحه فعلی از تعداد کل صفحات بیشتره
-// برو به آخرین صفحه معتبر
-setSearchParams({ page: categoriesData.totalPages });
-}
-}
-}, [categoriesData?.totalPages, page, isFetching, setSearchParams]);
+### Install and run
+
+```bash
+git clone https://github.com/omidaminb/dashboard-admin.git
+cd dashboard-admin
+npm install
+npm run dev
+```
+
+Vite opens the app in your browser. The mock API starts with the app, so a separate backend is not required for local use.
+
+## Configuration
+
+The app reads its API base URL and course-category page size from Vite environment variables. To configure them locally, create an ignored `.env.local` file:
+
+```dotenv
+VITE_BASE_URL=/api/fakeServer
+VITE_PAGE_SIZE=10
+```
+
+MSW handles requests under `/api/fakeServer`. Mock account, token, and course data is stored in the current browser's `localStorage`.
+
+## Available scripts
+
+| Command           | Description                           |
+| ----------------- | ------------------------------------- |
+| `npm run dev`     | Start the Vite development server.    |
+| `npm run build`   | Create a production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `npm run lint`    | Run ESLint.                           |
+
+## Project structure
+
+```text
+src/
+├── auth/          # Guest and protected route guards
+├── components/    # Shared UI components
+├── context/       # Shared application state
+├── core/          # API services, hooks, and i18n setup
+├── features/      # Course, category, and identity features
+├── hooks/         # Reusable application hooks
+├── layout/        # Application and identity layouts
+├── mocks/         # MSW handlers and initial mock data
+└── pages/         # Route-level pages
+```
+
+## Deployment
+
+The repository includes a Netlify configuration. Build the app with `npm run build` and publish the generated `dist/` directory. The Netlify configuration also rewrites routes to `index.html` for client-side routing.
