@@ -30,7 +30,7 @@ export const initialCourses = [
     reviewsCount: 312,
     averageRating: 4.8,
     popularity: 98,
-    image: courseImages[23],
+    image: courseImages[2],
     category: "backend",
     createdAt: new Date("2024-01-15").toISOString(),
   },
