@@ -2,6 +2,8 @@
 
 A responsive dashboard for managing an online education platform. The app currently focuses on course and course-category management, with sign-in and registration flows.
 
+Live demo: [shopping-bag-sigma.vercel.app](https://dashboard-admin-react-javascript.vercel.app/)
+
 ## Features
 
 - Sign in and register as an administrator.
